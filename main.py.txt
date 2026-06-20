@@ -1,0 +1,127 @@
+import pygame
+import sys
+from database import login_user, update_user
+
+from levels.level1 import run_level1
+from levels.level2 import run_level2
+from levels.level3 import run_level3
+from levels.level4 import run_level4
+from levels.level5 import run_level5
+
+pygame.init()
+pygame.mixer.init()
+
+WIDTH, HEIGHT = 800, 600
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("CyberGuardians")
+
+WHITE=(255,255,255)
+BLUE=(20,30,60)
+GREEN=(0,200,0)
+GRAY=(200,200,200)
+
+font=pygame.font.SysFont(None,40)
+title_font=pygame.font.SysFont(None,60)
+
+def login_screen():
+    username=""
+    active=True
+
+    while active:
+        screen.fill(BLUE)
+
+        text = font.render("Enter Username: " + username, True, WHITE)
+        screen.blit(text, (200, 250))
+
+        for event in pygame.event.get():
+            if event.type==pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+
+            if event.type==pygame.KEYDOWN:
+                if event.key==pygame.K_RETURN:
+                    return username
+                elif event.key==pygame.K_BACKSPACE:
+                    username=username[:-1]
+                else:
+                    username+=event.unicode
+
+        pygame.display.update()
+
+def level_menu():
+    buttons = [
+        pygame.Rect(300,150,200,50),
+        pygame.Rect(300,220,200,50),
+        pygame.Rect(300,290,200,50),
+        pygame.Rect(300,360,200,50),
+        pygame.Rect(300,430,200,50)
+    ]
+
+    while True:
+        screen.fill(BLUE)
+
+        title = title_font.render("Select Level", True, WHITE)
+        screen.blit(title,(260,50))
+
+        for i,btn in enumerate(buttons):
+            pygame.draw.rect(screen,GREEN,btn)
+            txt=font.render(f"Level {i+1}",True,WHITE)
+            screen.blit(txt,(350,btn.y+10))
+
+        for event in pygame.event.get():
+            if event.type==pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+
+            if event.type==pygame.MOUSEBUTTONDOWN:
+                for i,btn in enumerate(buttons):
+                    if btn.collidepoint(event.pos):
+                        return i+1
+
+        pygame.display.update()
+
+def main():
+    username = login_screen()
+    score, saved_level = login_user(username)
+
+    level = level_menu()
+
+    if level==1:
+        score+=run_level1(screen)
+    elif level==2:
+        score+=run_level2(screen)
+    elif level==3:
+        score+=run_level3(screen)
+    elif level==4:
+        score+=run_level4(screen)
+    elif level==5:
+        score+=run_level5(screen)
+
+    update_user(username, score, level)
+
+    game_over(score)
+
+def game_over(score):
+    while True:
+        screen.fill((0,0,0))
+
+        txt=title_font.render("Game Over",True,WHITE)
+        scr=font.render(f"Score: {score}",True,WHITE)
+        replay=font.render("Press R to Play Again",True,GRAY)
+
+        screen.blit(txt,(280,150))
+        screen.blit(scr,(320,250))
+        screen.blit(replay,(230,350))
+
+        for event in pygame.event.get():
+            if event.type==pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+
+            if event.type==pygame.KEYDOWN:
+                if event.key==pygame.K_r:
+                    main()
+
+        pygame.display.update()
+
+main()
